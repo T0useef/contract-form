@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lease Brokerage Agreement — Preview</title>
+  <script src="js/form-pdf.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: #5a5a5a;
+      min-height: 100vh;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .toolbar {
+      width: 100%;
+      max-width: 220mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+      font-size: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .toolbar a {
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .toolbar a:hover {
+      text-decoration: underline;
+    }
+
+    .form-page {
+      width: 215.9mm;
+      height: 279.4mm;
+      background: #fff;
+      box-shadow: 0 6px 28px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .form-page img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: fill;
+    }
+
+    #pdf-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .loading {
+      color: #fff;
+      font-size: 14px;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+        gap: 0;
+      }
+
+      .toolbar,
+      .loading {
+        display: none;
+      }
+
+      .form-page {
+        box-shadow: none;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .form-page:last-child {
+        page-break-after: auto;
+      }
+
+      @page {
+        size: letter portrait;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a href="index.html">← Back to form</a>
+    <span id="toolbarLabel">Loading…</span>
+  </div>
+
+  <p class="loading" id="loadingMsg">Loading preview…</p>
+
+  <div id="pdf-content"></div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var ownerName = params.get("name");
+      var propertyStatus = params.get("status") || "VACANT";
+      var propertyType = params.get("type") || "apartment";
+      var propertyUse = params.get("use") || "res";
+      var plotNumber = params.get("plotNumber") || "";
+      var plotArea = params.get("plotArea") || "";
+      var areaValue = params.get("areaValue") || "";
+      var projectName = params.get("projectName") || "";
+      var agreementStartDate = params.get("agreementStartDate") || "";
+      var agreementEndDate = params.get("agreementEndDate") || "";
+      var estimatedBudget = params.get("estimatedBudget") || "";
+      var ownersAssociationNo = params.get("ownersAssociationNo") || "";
+      var carParks = params.get("carParks") || "";
+      var container = document.getElementById("pdf-content");
+      var label = document.getElementById("toolbarLabel");
+      var loadingMsg = document.getElementById("loadingMsg");
+
+      function showPages(dataUrls, subtitle) {
+        loadingMsg.style.display = "none";
+        label.textContent = subtitle;
+        FormPdf.fillPdfContainer(container, dataUrls);
+      }
+
+      if (ownerName && ownerName.trim()) {
+        var values = {
+          ownerName: ownerName.trim(),
+          propertyStatus: propertyStatus,
+          propertyType: propertyType,
+          propertyUse: propertyUse,
+          plotNumber: plotNumber.trim(),
+          plotArea: plotArea.trim(),
+          areaValue: areaValue.trim(),
+          projectName: projectName.trim(),
+          agreementStartDate: agreementStartDate.trim(),
+          agreementEndDate: agreementEndDate.trim(),
+          estimatedBudget: estimatedBudget.trim(),
+          ownersAssociationNo: ownersAssociationNo.trim(),
+          carParks: carParks.trim(),
+        };
+        FormPdf.buildPages(values)
+          .then(function (urls) {
+            showPages(
+              urls,
+              values.ownerName.toUpperCase() +
+                " · " +
+                values.propertyStatus.toUpperCase() +
+                " — 2 pages"
+            );
+          })
+          .catch(function (err) {
+            loadingMsg.textContent = "Error: " + err.message;
+          });
+      } else {
+        showPages(
+          ["assets/form-page1.png", "assets/form-page2.png"],
+          "SEVEN HOTEL AND APARTMENTS THE PALM — 2 pages (template)"
+        );
+      }
+    })();
+  </script>
+</body>
+</html>

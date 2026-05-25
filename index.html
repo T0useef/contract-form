@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generate Lease Agreement PDF</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
+  <script src="js/form-pdf.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(160deg, #e8efe9 0%, #f0f2f5 50%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+      padding: 36px 40px;
+      max-width: 480px;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      color: #1a3d1a;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: #555;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 15px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-family: inherit;
+      margin-bottom: 20px;
+      background: #fff;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      outline: none;
+      border-color: #3d7c47;
+      box-shadow: 0 0 0 3px rgba(61, 124, 71, 0.15);
+    }
+
+    input[type="text"].invalid,
+    select.invalid {
+      border-color: #c0392b;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .row-2 > div input {
+      margin-bottom: 20px;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #888;
+      margin-top: -14px;
+      margin-bottom: 20px;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    button,
+    a.btn {
+      display: block;
+      width: 100%;
+      padding: 12px 18px;
+      font-size: 15px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+      border: none;
+      font-family: inherit;
+    }
+
+    #generateBtn {
+      background: #3d7c47;
+      color: #fff;
+    }
+
+    #generateBtn:hover:not(:disabled) {
+      background: #32693b;
+    }
+
+    #generateBtn:disabled {
+      background: #8fb396;
+      cursor: wait;
+    }
+
+    a.btn-secondary {
+      background: #fff;
+      color: #3d7c47;
+      border: 1px solid #3d7c47;
+      font-size: 14px;
+    }
+
+    a.btn-secondary:hover {
+      background: #f4faf5;
+    }
+
+    .status {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #666;
+      min-height: 1.2em;
+    }
+
+    .status.error {
+      color: #c0392b;
+    }
+
+    .pdf-render-host {
+      position: fixed;
+      left: -10000px;
+      top: 0;
+      pointer-events: none;
+    }
+
+    .form-page {
+      width: 215.9mm;
+      height: 279.4mm;
+      background: #fff;
+      overflow: hidden;
+      page-break-after: always;
+    }
+
+    .form-page img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Lease Brokerage Agreement</h1>
+    <p class="subtitle">
+      Fill in the fields below. They are printed on page 1 (owner &amp; property) and page 2 (signature).
+    </p>
+
+    <form id="ownerForm" novalidate>
+      <label for="ownerName">Owner name</label>
+      <input
+        type="text"
+        id="ownerName"
+        name="ownerName"
+        placeholder="e.g. John Smith"
+        autocomplete="name"
+        required
+      />
+
+      <label for="propertyStatus">Property status</label>
+      <select id="propertyStatus" name="propertyStatus" required>
+        <option value="" selected disabled>Select property status</option>
+        <option value="VACANT">VACANT</option>
+        <option value="OCCUPIED">OCCUPIED</option>
+        <option value="TENANTED">TENANTED</option>
+        <option value="RENTED">RENTED</option>
+      </select>
+
+      <label for="propertyType">Type</label>
+      <select id="propertyType" name="propertyType">
+        <option value="" selected>Select type</option>
+        <option value="villa">Villa</option>
+        <option value="apartment">Apartment</option>
+        <option value="shop">Shop</option>
+        <option value="office">Office</option>
+        <option value="warehouse">Warehouse</option>
+        <option value="other">Other</option>
+      </select>
+
+      <label for="propertyUse">Use</label>
+      <select id="propertyUse" name="propertyUse">
+        <option value="" selected>Select use</option>
+        <option value="com">COM</option>
+        <option value="res">RES</option>
+        <option value="other">Other</option>
+      </select>
+
+      <p style="font-size:12px;font-weight:600;color:#333;margin:8px 0 6px;">Plot number and area</p>
+      <div class="row-2">
+        <div>
+          <label for="plotNumber">Plot number</label>
+          <input type="text" id="plotNumber" name="plotNumber" placeholder="e.g. 220" />
+        </div>
+        <div>
+          <label for="plotArea">Area / location</label>
+          <input type="text" id="plotArea" name="plotArea" placeholder="e.g. PALM JUMEIRAH" />
+        </div>
+      </div>
+
+      <label for="areaValue">Area</label>
+      <input type="text" id="areaValue" name="areaValue" placeholder="e.g. 32.66 SQ M." />
+
+      <label for="projectName">Project name</label>
+      <input
+        type="text"
+        id="projectName"
+        name="projectName"
+        placeholder="e.g. SEVEN HOTEL AND APARTMENTS THE PALM"
+      />
+
+      <div class="row-2">
+        <div>
+          <label for="agreementStartDate">Agreement start date</label>
+          <input
+            type="text"
+            id="agreementStartDate"
+            name="agreementStartDate"
+            placeholder="e.g. 05-20-2026"
+          />
+        </div>
+        <div>
+          <label for="agreementEndDate">Agreement end date</label>
+          <input
+            type="text"
+            id="agreementEndDate"
+            name="agreementEndDate"
+            placeholder="e.g. 08-20-2026"
+          />
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label for="estimatedBudget">Estimated budget</label>
+          <input
+            type="text"
+            id="estimatedBudget"
+            name="estimatedBudget"
+            placeholder="e.g. AED 90K"
+          />
+        </div>
+        <div>
+          <label for="ownersAssociationNo">Owner's association no.</label>
+          <input
+            type="text"
+            id="ownersAssociationNo"
+            name="ownersAssociationNo"
+            placeholder="e.g. 5819797"
+          />
+        </div>
+      </div>
+
+      <label for="carParks">No. of car parks</label>
+      <input type="text" id="carParks" name="carParks" placeholder="e.g. 1" />
+
+      <p class="hint">Printed in uppercase. If total text length is more than 12, line 1 keeps the full words that fit within 12 characters and the rest moves to line 2.</p>
+
+      <div class="actions">
+        <button type="submit" id="generateBtn">Generate PDF</button>
+        <a class="btn btn-secondary" id="previewLink" href="pdf-page.html" target="_blank">
+          Preview (without name)
+        </a>
+      </div>
+    </form>
+
+    <p class="status" id="status"></p>
+  </div>
+
+  <div class="pdf-render-host" id="pdf-content"></div>
+
+  <script>
+    (function () {
+      var form = document.getElementById("ownerForm");
+      var nameInput = document.getElementById("ownerName");
+      var statusInput = document.getElementById("propertyStatus");
+      var typeInput = document.getElementById("propertyType");
+      var useInput = document.getElementById("propertyUse");
+      var plotNumberInput = document.getElementById("plotNumber");
+      var plotAreaInput = document.getElementById("plotArea");
+      var areaValueInput = document.getElementById("areaValue");
+      var projectNameInput = document.getElementById("projectName");
+      var agreementStartDateInput = document.getElementById("agreementStartDate");
+      var agreementEndDateInput = document.getElementById("agreementEndDate");
+      var estimatedBudgetInput = document.getElementById("estimatedBudget");
+      var ownersAssociationNoInput = document.getElementById("ownersAssociationNo");
+      var carParksInput = document.getElementById("carParks");
+      var generateBtn = document.getElementById("generateBtn");
+      var statusEl = document.getElementById("status");
+      var pdfContainer = document.getElementById("pdf-content");
+      var previewLink = document.getElementById("previewLink");
+
+      function getFormValues() {
+        return {
+          ownerName: nameInput.value.trim(),
+          propertyStatus: statusInput.value,
+          propertyType: typeInput.value,
+          propertyUse: useInput.value,
+          plotNumber: plotNumberInput.value.trim(),
+          plotArea: plotAreaInput.value.trim(),
+          areaValue: areaValueInput.value.trim(),
+          projectName: projectNameInput.value.trim(),
+          agreementStartDate: agreementStartDateInput.value.trim(),
+          agreementEndDate: agreementEndDateInput.value.trim(),
+          estimatedBudget: estimatedBudgetInput.value.trim(),
+          ownersAssociationNo: ownersAssociationNoInput.value.trim(),
+          carParks: carParksInput.value.trim(),
+        };
+      }
+
+      function updatePreviewLink() {
+        var values = getFormValues();
+        if (values.ownerName) {
+          var qs = [
+            "name=" + encodeURIComponent(values.ownerName),
+            "status=" + encodeURIComponent(values.propertyStatus),
+            "type=" + encodeURIComponent(values.propertyType),
+            "use=" + encodeURIComponent(values.propertyUse),
+            "plotNumber=" + encodeURIComponent(values.plotNumber),
+            "plotArea=" + encodeURIComponent(values.plotArea),
+            "areaValue=" + encodeURIComponent(values.areaValue),
+            "projectName=" + encodeURIComponent(values.projectName),
+            "agreementStartDate=" + encodeURIComponent(values.agreementStartDate),
+            "agreementEndDate=" + encodeURIComponent(values.agreementEndDate),
+            "estimatedBudget=" + encodeURIComponent(values.estimatedBudget),
+            "ownersAssociationNo=" + encodeURIComponent(values.ownersAssociationNo),
+            "carParks=" + encodeURIComponent(values.carParks),
+          ];
+          previewLink.href = "pdf-page.html?" + qs.join("&");
+          previewLink.textContent = "Preview with your entries";
+        } else {
+          previewLink.href = "pdf-page.html";
+          previewLink.textContent = "Preview (template only)";
+        }
+      }
+
+      nameInput.addEventListener("input", updatePreviewLink);
+      statusInput.addEventListener("change", updatePreviewLink);
+      typeInput.addEventListener("change", updatePreviewLink);
+      useInput.addEventListener("change", updatePreviewLink);
+      plotNumberInput.addEventListener("input", updatePreviewLink);
+      plotAreaInput.addEventListener("input", updatePreviewLink);
+      areaValueInput.addEventListener("input", updatePreviewLink);
+      projectNameInput.addEventListener("input", updatePreviewLink);
+      agreementStartDateInput.addEventListener("input", updatePreviewLink);
+      agreementEndDateInput.addEventListener("input", updatePreviewLink);
+      estimatedBudgetInput.addEventListener("input", updatePreviewLink);
+      ownersAssociationNoInput.addEventListener("input", updatePreviewLink);
+      carParksInput.addEventListener("input", updatePreviewLink);
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        var values = getFormValues();
+        statusEl.classList.remove("error");
+        nameInput.classList.remove("invalid");
+
+        if (!values.ownerName) {
+          nameInput.classList.add("invalid");
+          statusEl.textContent = "Please enter the owner name.";
+          statusEl.classList.add("error");
+          nameInput.focus();
+          return;
+        }
+
+        generateBtn.disabled = true;
+        statusEl.textContent = "Preparing form…";
+
+        FormPdf.buildPages(values)
+          .then(function (dataUrls) {
+            FormPdf.fillPdfContainer(pdfContainer, dataUrls);
+            statusEl.textContent = "Creating PDF…";
+
+            var safeName = FormPdf.sanitizeFilename(values.ownerName);
+            var options = {
+              margin: 0,
+              filename: "lease-agreement-" + safeName + ".pdf",
+              image: { type: "jpeg", quality: 0.98 },
+              html2canvas: {
+                scale: 2,
+                useCORS: true,
+                allowTaint: true,
+                backgroundColor: "#ffffff",
+              },
+              jsPDF: { unit: "mm", format: "letter", orientation: "portrait" },
+              pagebreak: { mode: ["css", "legacy"], before: ".form-page + .form-page" },
+            };
+
+            return html2pdf().set(options).from(pdfContainer).save();
+          })
+          .then(function () {
+            statusEl.textContent =
+              "PDF downloaded for " +
+              values.ownerName.toUpperCase() +
+              " (" +
+              values.propertyStatus +
+              ").";
+          })
+          .catch(function (err) {
+            statusEl.textContent = "Error: " + (err.message || "Could not generate PDF.");
+            statusEl.classList.add("error");
+          })
+          .finally(function () {
+            generateBtn.disabled = false;
+          });
+      });
+    })();
+  </script>
+</body>
+</html>
